@@ -1,0 +1,198 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Welcome! I'm your AI shopping assistant. I can help you find products, check availability, compare prices, and make recommendations. What are you looking for today?",
+        "options": {}
+      },
+      "id": "86496369-024f-4254-9fec-4f70d5151cb5",
+      "name": "Shopping Assistant Chat",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "be2949c8-9ec3-48a0-bbd3-252f41995729"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Shopping Assistant Chat').item.json.chatInput }}",
+        "options": {
+          "systemMessage": "You are a helpful AI shopping assistant. Your role is to help customers find products, answer questions about availability and pricing, provide product recommendations, and assist with their shopping needs. Use the available tools to search product catalogs, check inventory, and retrieve product information. Be friendly, helpful, and concise in your responses. Always confirm product details before making recommendations."
+        }
+      },
+      "id": "1e9f50a3-afaf-44c9-aac6-3b001a6a00f3",
+      "name": "Shopping Assistant Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        416,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {
+          "temperature": 0.7
+        }
+      },
+      "id": "46b81916-9d11-444c-b11f-1f3acceb8cc2",
+      "name": "OpenAI GPT Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        224,
+        224
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "WZf7kaxHD2gJ2Xyx",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "id": "92d1fa22-9ae7-4547-8db8-1cbb63335b03",
+      "name": "Conversation Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        352,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Search for products by name, category, or keywords. Returns product details including name, price, description, and availability.",
+        "url": "=https://rapidapi.com/credwise-credwise-default/api/best-price-comparision/",
+        "options": {}
+      },
+      "id": "902f2c5b-30a2-4b8d-b05f-05e2f0ada699",
+      "name": "Product API Tool",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.3,
+      "position": [
+        480,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Access the complete product catalog with details on all available products including pricing, specifications, and stock levels.",
+        "documentId": {
+          "__rl": true,
+          "value": "1OdIEzMToMqQQuOOvndfLqpz34YVPukaFgiN9GeyWHfQ",
+          "mode": "list",
+          "cachedResultName": "jas123",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OdIEzMToMqQQuOOvndfLqpz34YVPukaFgiN9GeyWHfQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OdIEzMToMqQQuOOvndfLqpz34YVPukaFgiN9GeyWHfQ/edit#gid=0"
+        },
+        "options": {}
+      },
+      "id": "f26d3430-dd18-4833-bc8c-d43e4a004934",
+      "name": "Product Catalog Tool",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        736,
+        224
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zk0IDUn0GFn845JS",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Shopping Assistant Chat": {
+      "main": [
+        [
+          {
+            "node": "Shopping Assistant Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI GPT Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Shopping Assistant Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conversation Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Shopping Assistant Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Product API Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Shopping Assistant Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Product Catalog Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Shopping Assistant Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "612edb86-03b4-46d0-88c0-ea1454a33285",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "de5223ba1b1bbdc6857fb6cc86d425e3f396419c9c82e09c7452705b3df9b77e"
+  },
+  "id": "5PT8iQW71c9tSIwZW5lOi",
+  "tags": []
+}
